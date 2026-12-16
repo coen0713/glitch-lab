@@ -1,23 +1,36 @@
-import { useState } from 'react';
+import { useLab, type Tab } from '../state/store';
+import { HazardPage } from './pages/HazardPage';
+import { LogicPage } from './pages/LogicPage';
 
-const TABS = ['Expression & K-map', 'Hazards & timing', 'Sequential', 'Practice'];
+const TABS: [Tab, string][] = [
+  ['logic', 'Expression & K-map'],
+  ['hazards', 'Hazards & timing'],
+  ['sequential', 'Sequential'],
+  ['practice', 'Practice'],
+];
 
 export function App() {
-  const [tab, setTab] = useState(0);
+  const tab = useLab((s) => s.doc.tab);
+  const setTab = useLab((s) => s.setTab);
   return (
     <>
       <header className="topbar">
         <h1>Glitch Lab</h1>
         <nav aria-label="Main">
-          {TABS.map((t, i) => (
-            <button key={t} aria-current={i === tab ? 'page' : undefined} onClick={() => setTab(i)}>
-              {t}
+          {TABS.map(([id, name]) => (
+            <button
+              key={id}
+              aria-current={id === tab ? 'page' : undefined}
+              onClick={() => setTab(id)}
+            >
+              {name}
             </button>
           ))}
         </nav>
       </header>
       <main>
-        <h2>{TABS[tab]}</h2>
+        {tab === 'logic' && <LogicPage />}
+        {tab === 'hazards' && <HazardPage />}
       </main>
     </>
   );

@@ -133,7 +133,7 @@ function tryLayout(n: Netlist, stagger: number): SchematicLayout | null {
     cols[last].push({ node: { ...node, label: f.q }, h: 92, y: 0 });
   }
   for (const o of n.outputs) {
-    const node = { key: `out:${o}`, kind: 'output' as const, w: TERMINAL_W, h: 24, inputs: [o] };
+    const node = { key: `pin:${o}`, kind: 'output' as const, w: TERMINAL_W, h: 24, inputs: [o] };
     cols[last].push({ node: { ...node, label: o }, h: 24, y: 0 });
   }
 
@@ -232,7 +232,7 @@ function tryLayout(n: Netlist, stagger: number): SchematicLayout | null {
         wire(it.net).segments.push([x, it.y + dy, x + width, it.y + dy]);
         continue;
       }
-      const { inputs: _inputs, out, ...node } = it.node!;
+      const { inputs, out, ...node } = it.node!;
       const right = c === 0 ? x + width : x + node.w;
       const cx = c === 0 ? x + width / 2 : x + node.w / 2;
       nodes.push({

@@ -131,7 +131,11 @@ export function minimize(f: BoolFunc, form: Form): Minimization {
   const rest = primes.filter((p) => uncovered.some((m) => covers(p, m)));
   const choices = petrick(rest, uncovered).map((s) => s.map((i) => rest[i]));
   const base = essential.map((e) => e.cube);
-  const alternatives = choices.map((extra) => ({ form, cubes: [...base, ...extra] }));
+  // Print terms in the same order as the prime implicant list.
+  const alternatives = choices.map((extra) => ({
+    form,
+    cubes: primes.filter((p) => base.includes(p) || extra.includes(p)),
+  }));
   return {
     form,
     vars: f.vars,

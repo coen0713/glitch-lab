@@ -47,6 +47,10 @@ export function canonicalText(f: BoolFunc, form: 'SOP' | 'POS'): string {
   return terms.join(form === 'SOP' ? ' + ' : '');
 }
 
+/** Names the output F, or another letter when F is already an input. */
+export const outputName = (vars: string[]) =>
+  [...'FZYGWHPQRSTUV'].find((c) => !vars.includes(c)) ?? 'OUT';
+
 /** True when `g` agrees with `f` everywhere `f` is specified. */
 export const implementsFunc = (g: BoolFunc, f: BoolFunc) =>
   f.cells.length === g.cells.length && f.cells.every((c, m) => c === 'X' || c === g.cells[m]);

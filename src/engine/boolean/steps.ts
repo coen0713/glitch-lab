@@ -1,4 +1,5 @@
 import { covers, cubeMinterms, formatCover, formatCube } from './cube';
+import { outputName } from './func';
 import type { Minimization } from './minimize';
 import type { Cube } from './types';
 
@@ -17,13 +18,14 @@ export interface Step {
 export function minimizationSteps(m: Minimization): Step[] {
   const n = m.vars.length;
   const digit = m.form === 'SOP' ? '1' : '0';
+  const out = outputName(m.vars);
   const result = formatCover(m.cover, m.vars);
   const name = (c: Cube) => formatCube(c, m.vars, m.form);
   if (!m.primes.length)
     return [
       {
         title: `No ${digit}s to group`,
-        text: `The map has no ${digit}s, so F = ${result}.`,
+        text: `The map has no ${digit}s, so ${out} = ${result}.`,
         groups: [],
         cells: [],
       },
@@ -81,8 +83,8 @@ export function minimizationSteps(m: Minimization): Step[] {
     title: 'Write the expression',
     text:
       m.form === 'SOP'
-        ? `Each group becomes a product term, and the terms are ORed: F = ${result}.`
-        : `Each group of 0s becomes a sum term, and the sums are ANDed: F = ${result}.`,
+        ? `Each group becomes a product term, and the terms are ORed: ${out} = ${result}.`
+        : `Each group of 0s becomes a sum term, and the sums are ANDed: ${out} = ${result}.`,
     groups: [...groups],
     cells: [],
   });

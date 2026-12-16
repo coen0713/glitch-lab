@@ -279,7 +279,7 @@ export function DiagramTab({ machine: m }: { machine: Fsm }) {
                   {i.text}
                 </li>
               ))}
-              {issues.length > 8 && <li>…and {issues.length - 8} more.</li>}
+              {issues.length > 8 && <li className="warning">…and {issues.length - 8} more.</li>}
             </ul>
           ) : (
             <p className="good">✓ Every state has a transition for every input.</p>

@@ -100,15 +100,16 @@ export function layoutArcs(m: Fsm): PlacedArc[] {
     // Opposite arcs bow apart. Any arc that would run behind another state goes around it.
     const bows = paired ? [26, 55, 85, 115] : [0, 30, -30, 55, -55, 85, -85, 115, -115];
     const options = bows.map(draw);
-    const clear = options.find((o) =>
-      m.states.every(
-        (s) =>
-          s === a ||
-          s === b ||
-          o.samples.every((p) => Math.hypot(p.x - s.x, p.y - s.y) > RADIUS + 8),
-      ),
-    );
-    lines.set(arc, clear ?? options[0]);
+    const others = m.states.filter((s) => s !== a && s !== b);
+    const room = (o: { samples: Point[] }) =>
+      Math.min(
+        ...others.flatMap((s) => o.samples.map((p) => Math.hypot(p.x - s.x, p.y - s.y))),
+        // Curves that leave the top or left of the drawing area count as blocked.
+        ...o.samples.map((p) => (p.x < 6 || p.y < 6 ? 0 : Infinity)),
+      );
+    // In a crowded diagram nothing may be fully clear, so take the roomiest curve.
+    const clear = options.find((o) => room(o) > RADIUS + 8);
+    lines.set(arc, clear ?? options.reduce((best, o) => (room(o) > room(best) ? o : best)));
   }
 
   const labels = new Map<Arc, Point>();
@@ -124,7 +125,7 @@ export function layoutArcs(m: Fsm): PlacedArc[] {
     boxes.push({ x0: x, x1: reset.x - RADIUS * 0.7, y0: y, y1: reset.y - RADIUS * 0.6 });
   }
   const labelCost = (box: Rect, own: Arc) => {
-    let cost = 0;
+    let cost = box.y0 < 2 || box.x0 < 2 ? 80 : 0;
     for (const b of boxes) if (boxesTouch(box, b)) cost += 100;
     for (const [arc, l] of lines)
       if (l.samples.some((p) => inBox(p, box))) cost += arc === own ? 60 : 40;

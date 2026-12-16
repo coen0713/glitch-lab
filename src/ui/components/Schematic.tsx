@@ -98,6 +98,8 @@ function Node({ node: n, p, value, mark }: NodeProps) {
   const digit = value === undefined ? '' : String(value);
   if (n.kind === 'gate') {
     const g = n.gate!;
+    // Clear lines are connected by name, like clocks, so the driving gate shows the name.
+    const named = p.netlist.ffs.some((f) => f.clearN === g.output);
     return (
       <ActionG
         transform={at}
@@ -112,8 +114,10 @@ function Node({ node: n, p, value, mark }: NodeProps) {
             {g.delay}
           </text>
         )}
-        {digit && (
+        {(digit || named) && (
           <text className="digit" x={n.w / 2 + 7} y={-5}>
+            {named && g.output}
+            {named && digit && '='}
             {digit}
           </text>
         )}
@@ -143,6 +147,7 @@ function Node({ node: n, p, value, mark }: NodeProps) {
         </text>
         <text className="note" x={0} y={n.h / 2 + 10}>
           clk: {f.clk}
+          {f.clearN && `, clear: ${f.clearN}`}
         </text>
       </g>
     );

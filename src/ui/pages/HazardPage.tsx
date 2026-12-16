@@ -351,7 +351,7 @@ export function HazardPage() {
                 circuit={doc.circuit}
                 onChange={(circuit) => update('hazards', { circuit })}
                 palette={[...PARTS]}
-                valueOf={(n): Logic | undefined =>
+                pinValue={(n): Logic | undefined =>
                   values[n.type === 'IN' ? n.label : n.id] ?? (n.type === 'CONST1' ? 1 : undefined)
                 }
               />

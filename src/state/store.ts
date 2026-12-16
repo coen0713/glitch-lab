@@ -7,6 +7,12 @@ import type { BoolFunc, Form } from '../engine/boolean/types';
 import type { GateStyle } from '../engine/netlist/synth';
 import type { Stimulus } from '../engine/sim/simulate';
 import type { Circuit } from '../engine/netlist/circuit';
+import { moore101 } from '../engine/examples/machines';
+import type { CounterSpec } from '../engine/fsm/counter';
+import type { Encoding, EncodingKind } from '../engine/fsm/encode';
+import type { Fsm } from '../engine/fsm/model';
+import type { FFType } from '../engine/netlist/types';
+import type { TimingParams } from '../engine/timing/setupHold';
 
 export type Tab = 'logic' | 'hazards' | 'sequential' | 'practice';
 
@@ -32,11 +38,53 @@ export interface HazardDoc {
   circuit: Circuit;
 }
 
+export type Bits = (0 | 1)[];
+
+export interface FlipFlopDoc {
+  type: FFType;
+  edge: 'pos' | 'neg';
+  asyncControls: boolean;
+  /** One value per clock cycle for every possible pin, so switching type keeps them. */
+  sequences: Record<string, Bits>;
+}
+
+export interface CounterDoc {
+  spec: CounterSpec;
+  up: Bits;
+}
+
+export interface FsmDoc {
+  machine: Fsm;
+  /** Continue the design with the minimized machine instead of the drawn one. */
+  useReduced: boolean;
+  ff: FFType;
+  encoding: EncodingKind;
+  custom: Encoding;
+  /** One input combination per clock cycle. */
+  inputs: number[];
+  /** Gate and clock-to-Q delay overrides by id. */
+  delays: Record<string, number>;
+}
+
+export interface TimingDoc {
+  params: TimingParams;
+  /** Where the numbers came from, when they were loaded from a synthesized circuit. */
+  loadedFrom: string | null;
+}
+
+export type SeqTab = 'flipflops' | 'counters' | 'machines' | 'timing' | 'analysis';
+
 /** Everything that is saved to a file or a share link. */
 export interface LabDoc {
   tab: Tab;
   logic: LogicDoc;
   hazards: HazardDoc;
+  seqTab: SeqTab;
+  flipflop: FlipFlopDoc;
+  counter: CounterDoc;
+  fsm: FsmDoc;
+  timing: TimingDoc;
+  analysis: { circuit: Circuit };
 }
 
 const START = "AB' + BC";
@@ -60,14 +108,58 @@ export const defaultDoc = (): LabDoc => ({
     fixed: false,
     circuit: { nodes: [], wires: [] },
   },
+  seqTab: 'flipflops',
+  flipflop: {
+    type: 'D',
+    edge: 'pos',
+    asyncControls: false,
+    sequences: {
+      D: [1, 1, 0, 1, 0, 0, 1, 0],
+      T: [1, 0, 1, 1, 0, 1, 1, 0],
+      J: [1, 0, 0, 1, 1, 0, 0, 1],
+      K: [0, 0, 1, 1, 1, 0, 1, 0],
+      S: [1, 0, 0, 0, 1, 0, 0, 0],
+      R: [0, 0, 1, 0, 0, 0, 1, 0],
+      "PRE'": [1, 1, 1, 1, 1, 1, 1, 1],
+      "CLR'": [1, 1, 1, 1, 1, 0, 1, 1],
+    },
+  },
+  counter: {
+    spec: { bits: 3, modulus: 8, direction: 'updown', ff: 'T', style: 'sync' },
+    up: [1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 1],
+  },
+  fsm: {
+    machine: moore101(),
+    useReduced: false,
+    ff: 'D',
+    encoding: 'binary',
+    custom: {},
+    inputs: [1, 0, 1, 0, 1, 1, 0, 1, 0],
+    delays: {},
+  },
+  timing: {
+    params: {
+      tcqMin: 1,
+      tcqMax: 2,
+      logicMin: 1,
+      logicMax: 5,
+      setup: 1,
+      hold: 1,
+      period: 10,
+      skew: 0,
+    },
+    loadedFrom: null,
+  },
+  analysis: { circuit: { nodes: [], wires: [] } },
 });
 
-type Section = Exclude<keyof LabDoc, 'tab'>;
+type Section = Exclude<keyof LabDoc, 'tab' | 'seqTab'>;
 
 interface LabState {
   doc: LabDoc;
   projector: boolean;
   setTab(tab: Tab): void;
+  setSeqTab(tab: SeqTab): void;
   update<K extends Section>(section: K, patch: Partial<LabDoc[K]>): void;
   load(doc: LabDoc): void;
   toggleProjector(): void;
@@ -77,6 +169,7 @@ export const useLab = create<LabState>((set) => ({
   doc: defaultDoc(),
   projector: false,
   setTab: (tab) => set((s) => ({ doc: { ...s.doc, tab } })),
+  setSeqTab: (seqTab) => set((s) => ({ doc: { ...s.doc, tab: 'sequential', seqTab } })),
   update: (section, patch) =>
     set((s) => ({ doc: { ...s.doc, [section]: { ...s.doc[section], ...patch } } })),
   load: (doc) => set({ doc }),

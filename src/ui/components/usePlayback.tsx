@@ -8,7 +8,11 @@ export interface Playback {
 }
 
 /** Time cursor plus play, pause, step, next-event and reset controls. */
-export function usePlayback(end: number, eventTimes: number[]): Playback {
+export function usePlayback(
+  end: number,
+  eventTimes: number[],
+  showTime: (t: number) => string = (t) => `t = ${t}`,
+): Playback {
   const [time, setTime] = useState(0);
   const [playing, setPlaying] = useState(false);
   const [speed, setSpeed] = useState(3);
@@ -40,9 +44,11 @@ export function usePlayback(end: number, eventTimes: number[]): Playback {
       <button disabled={now >= end} onClick={() => seek(now + 1)}>
         Step +1
       </button>
-      <button disabled={next === undefined} onClick={() => seek(next!)}>
-        Next event
-      </button>
+      {eventTimes.length > 0 && (
+        <button disabled={next === undefined} onClick={() => seek(next!)}>
+          Next event
+        </button>
+      )}
       <button onClick={() => seek(0)}>Reset</button>
       <label className="row">
         Speed
@@ -55,7 +61,7 @@ export function usePlayback(end: number, eventTimes: number[]): Playback {
           aria-valuetext={`${speed} time units per second`}
         />
       </label>
-      <output className="time-now">t = {now}</output>
+      <output className="time-now">{showTime(now)}</output>
     </div>
   );
   return { time: now, playing: running, seek, controls };

@@ -159,7 +159,7 @@ function Node({ node: n, p, value, mark }: NodeProps) {
       onAction={toggle ? () => p.onToggle!(n.label) : undefined}
     >
       <rect x={-n.w / 2} y={-12} width={n.w} height={24} rx={source ? 12 : 3} />
-      <text y={4.5}>{v === undefined ? n.label : `${n.label}=${v}`}</text>
+      <text y={4.5}>{v === undefined || /^[01]$/.test(n.label) ? n.label : `${n.label}=${v}`}</text>
     </ActionG>
   );
 }

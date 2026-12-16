@@ -321,7 +321,9 @@ textarea {
   border-radius: 0 6px 6px 0;
 }
 .choice [aria-pressed='true'],
-button.on {
+button.on,
+.choice [aria-pressed='true']:hover:not(:disabled),
+button.on:hover:not(:disabled) {
   background: var(--ink);
   color: #fff;
 }
@@ -829,4 +831,245 @@ svg text {
   .setup-grid {
     grid-template-columns: minmax(0, 1fr);
   }
+}
+
+/* Sequential pages */
+.subnav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 4px;
+  border-bottom: 2px solid var(--line);
+}
+.subnav button {
+  border: 0;
+  border-bottom: 3px solid transparent;
+  border-radius: 6px 6px 0 0;
+  background: none;
+  padding: 5px 12px;
+}
+.subnav [aria-current] {
+  border-bottom-color: var(--accent);
+  font-weight: 600;
+}
+.row.wide {
+  gap: 10px 20px;
+}
+.row.center {
+  justify-content: center;
+}
+.cycle-grid {
+  margin: 8px 0;
+  display: grid;
+  gap: 8px;
+}
+.cycle-grid th,
+.cycle-grid td {
+  padding: 2px 4px;
+}
+.cycle-grid tbody th {
+  text-align: right;
+  padding-right: 10px;
+}
+.cycle-grid .now {
+  background: var(--mark);
+}
+.table-scroll.tall {
+  max-height: 520px;
+}
+tr.block td {
+  border-top: 2px solid var(--line);
+}
+.maps {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 16px;
+}
+figure {
+  margin: 0;
+}
+figcaption {
+  font-weight: 600;
+  margin: 6px 0;
+  overflow-wrap: anywhere;
+}
+.maps .kmap {
+  margin: 0;
+}
+.implication td {
+  border: 1px solid var(--ink);
+  min-width: 62px;
+  height: 40px;
+  position: relative;
+  font-size: 0.85em;
+}
+.implication tr:last-child td {
+  border: 0;
+}
+.implication th {
+  border: 0;
+  position: static;
+}
+.implication .crossed {
+  color: #66707f;
+  background: #f1f2f4;
+}
+.implication .crossed.fresh {
+  background: #f9d9dd;
+}
+.implication .equal {
+  background: #d5f0e4;
+}
+.implication .cross {
+  color: var(--bad);
+  font-size: 1.3em;
+}
+.rounds {
+  margin: 4px 0;
+  padding-left: 22px;
+}
+.issues .warning {
+  color: #7a4a00;
+}
+.equations {
+  list-style: none;
+  padding: 0;
+  margin: 0 0 8px;
+}
+
+/* State diagram */
+.fsm {
+  margin: 0 auto;
+  max-height: 66vh;
+}
+.fsm circle {
+  fill: #fff;
+  stroke: var(--ink);
+  stroke-width: var(--wire);
+}
+.fsm .state text {
+  font: 600 13px var(--mono);
+}
+.fsm .state.selected circle,
+.fsm .state.action:hover circle {
+  fill: var(--mark);
+}
+.fsm .state.current circle {
+  fill: #d5f0e4;
+  stroke: var(--hi);
+  stroke-width: 3px;
+}
+.fsm .state.current .ring {
+  fill: none;
+}
+.fsm .line {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: var(--wire);
+}
+.fsm .head {
+  fill: var(--ink);
+}
+.fsm .head.on {
+  fill: var(--bad);
+}
+.fsm .arc text {
+  font: 600 13px var(--mono);
+  paint-order: stroke;
+  stroke: #fff;
+  stroke-width: 5px;
+}
+.fsm .arc.on .line {
+  stroke: var(--bad);
+  stroke-width: calc(var(--wire) * 1.8);
+}
+.fsm .arc.action:hover .line {
+  stroke-width: calc(var(--wire) * 1.8);
+}
+.fsm .arc .hit {
+  fill: none;
+  stroke: transparent;
+  stroke-width: 16px;
+}
+
+/* Clock timing */
+.slider {
+  margin-bottom: 5px;
+}
+.slider label {
+  font-size: 0.92em;
+  font-weight: 600;
+}
+.slider label .muted {
+  font-weight: 400;
+}
+.slider .row {
+  flex-wrap: nowrap;
+}
+.slider [type='range'] {
+  flex: 1;
+  min-width: 0;
+}
+.panel.pass {
+  border-left: 6px solid var(--hi);
+}
+.panel.fail {
+  border-left: 6px solid var(--bad);
+}
+.schematic .cloud {
+  fill: #eef3fb;
+  stroke: var(--accent);
+  stroke-width: var(--wire);
+}
+.clocking .name {
+  text-anchor: end;
+  font-weight: 600;
+}
+.clocking .time {
+  font: 11px var(--mono);
+  fill: var(--muted);
+}
+.clocking .tick {
+  stroke: var(--muted);
+}
+.clocking .guide {
+  stroke: var(--lo);
+  stroke-dasharray: 3 3;
+}
+.window rect {
+  fill: var(--hi);
+  fill-opacity: 0.16;
+  stroke: var(--hi);
+}
+.window text {
+  font-size: 11px;
+  font-weight: 600;
+  fill: var(--hi);
+}
+.window.bad rect {
+  fill: var(--bad);
+  fill-opacity: 0.28;
+  stroke: var(--bad);
+  stroke-width: 2;
+}
+.window.bad text {
+  fill: var(--bad);
+}
+.meta rect {
+  stroke: var(--lo);
+}
+.meta.bad rect {
+  stroke: var(--bad);
+}
+.meta text {
+  font-weight: 600;
+  paint-order: stroke;
+  stroke: #fff;
+  stroke-width: 4px;
+}
+.meta.bad text {
+  fill: var(--bad);
+}
+.clocking .future {
+  fill: #fff;
+  fill-opacity: 0.82;
 }

@@ -1,6 +1,7 @@
 import { useLab, type Tab } from '../state/store';
 import { HazardPage } from './pages/HazardPage';
 import { LogicPage } from './pages/LogicPage';
+import { SequentialPage } from './pages/SequentialPage';
 
 const TABS: [Tab, string][] = [
   ['logic', 'Expression & K-map'],
@@ -31,6 +32,7 @@ export function App() {
       <main>
         {tab === 'logic' && <LogicPage />}
         {tab === 'hazards' && <HazardPage />}
+        {tab === 'sequential' && <SequentialPage />}
       </main>
     </>
   );

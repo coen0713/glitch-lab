@@ -98,7 +98,7 @@ export function KMap({
                   <text className="value" x={CELL / 2} y={CELL / 2 + 7}>
                     {v}
                   </text>
-                  <text className="index" x={CELL - 4} y={CELL - 4}>
+                  <text className="index" x={CELL - 8} y={CELL - 7}>
                     {m}
                   </text>
                 </ActionG>

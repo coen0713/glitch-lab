@@ -55,7 +55,7 @@ export function Waveform({ rows, end, cursor, onCursor, marks = [], major, label
     return () => ro.disconnect();
   }, []);
 
-  const unit = Math.max(12, Math.min(44, (room - GUTTER - 16) / end));
+  const unit = Math.max(8, Math.min(44, (room - GUTTER - 16) / end));
   const x = (t: number) => GUTTER + t * unit;
   const width = x(end) + 14;
   const height = TOP + rows.length * ROW + 6;

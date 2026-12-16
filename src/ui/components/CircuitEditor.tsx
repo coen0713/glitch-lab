@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from 'react';
+import { useEffect, useMemo, useRef, useState, type KeyboardEvent, type PointerEvent } from 'react';
 import {
   ffTypeOf,
   inputPins,
@@ -8,6 +8,7 @@ import {
 } from '../../engine/netlist/circuit';
 import { FF_PINS, type GateType, type Logic } from '../../engine/netlist/types';
 import { nodeSize } from '../layout/toCircuit';
+import { pathOf, routeWires } from '../layout/routeWires';
 import { GateSymbol } from './GateSymbol';
 import { ActionG } from './svg';
 
@@ -16,7 +17,7 @@ interface Props {
   onChange: (c: Circuit) => void;
   palette: NodeType[];
   /** Value on each output pin, keyed `nodeId.pin`. */
-  valueOf?: (n: CircuitNode, pin: number) => Logic | undefined;
+  pinValue?: (n: CircuitNode, pin: number) => Logic | undefined;
 }
 
 const NAMES: Partial<Record<NodeType, string>> = {
@@ -46,18 +47,8 @@ const outPin = (n: CircuitNode, pin: number) => ({
   y: ffTypeOf(n.type) ? n.y + (pin ? 16 : -16) : n.y,
 });
 
-function route(a: { x: number; y: number }, b: { x: number; y: number }, lane: number) {
-  if (b.x >= a.x + 8) {
-    const mid = a.x + (b.x - a.x) * (0.35 + (lane % 4) * 0.12);
-    return `M${a.x},${a.y} H${mid} V${b.y} H${b.x}`;
-  }
-  // Feedback: leave to the right, pass below both symbols and come back from the left.
-  const below = Math.max(a.y, b.y) + 48 + (lane % 4) * 8;
-  return `M${a.x},${a.y} h10 V${below} H${b.x - 10} V${b.y} H${b.x}`;
-}
-
 /** Drag gates from the palette, then connect an output pin to an input pin. */
-export function CircuitEditor({ circuit, onChange, palette, valueOf }: Props) {
+export function CircuitEditor({ circuit, onChange, palette, pinValue }: Props) {
   const svg = useRef<SVGSVGElement>(null);
   const [selected, setSelected] = useState<{ node?: string; wire?: number }>({});
   const [from, setFrom] = useState<{ id: string; pin: number } | null>(null);
@@ -65,6 +56,21 @@ export function CircuitEditor({ circuit, onChange, palette, valueOf }: Props) {
   const drag = useRef<{ id: string; dx: number; dy: number } | null>(null);
   const { nodes, wires } = circuit;
   const node = nodes.find((n) => n.id === selected.node);
+
+  const paths = useMemo(() => {
+    const byId = new Map(nodes.map((n) => [n.id, n]));
+    const known = wires.filter((w) => byId.has(w.from) && byId.has(w.to));
+    const routed = routeWires(
+      known.map((w) => ({
+        net: `${w.from}.${w.fromPin}`,
+        from: outPin(byId.get(w.from)!, w.fromPin),
+        to: inPin(byId.get(w.to)!, w.toPin),
+      })),
+      // Some room above and below each part keeps its label readable.
+      nodes.map((n) => ({ x: n.x, y: n.y, w: nodeSize(n).w, h: nodeSize(n).h + 26 })),
+    );
+    return new Map(known.map((w, i) => [w, pathOf(routed[i])]));
+  }, [nodes, wires]);
 
   const width = Math.max(860, ...nodes.map((n) => n.x + 70));
   const height = Math.max(380, ...nodes.map((n) => n.y + 60));
@@ -209,12 +215,12 @@ export function CircuitEditor({ circuit, onChange, palette, valueOf }: Props) {
           const a = nodes.find((n) => n.id === w.from);
           const b = nodes.find((n) => n.id === w.to);
           if (!a || !b) return null;
-          const d = route(outPin(a, w.fromPin), inPin(b, w.toPin), nodes.indexOf(a) + w.fromPin);
+          const d = paths.get(w);
           const on = selected.wire === i;
           return (
             <ActionG
               key={i}
-              className={`wire ${valueClass(valueOf?.(a, w.fromPin))} ${on ? 'selected' : ''}`}
+              className={`wire ${valueClass(pinValue?.(a, w.fromPin))} ${on ? 'selected' : ''}`}
               label={`Wire from ${a.label || a.type} to ${b.label || b.type}. Select`}
               onAction={() => setSelected({ wire: i })}
             >
@@ -228,7 +234,7 @@ export function CircuitEditor({ circuit, onChange, palette, valueOf }: Props) {
           nodes
             .filter((n) => n.id === from.id)
             .map((n) => (
-              <path key="p" className="pending" d={route(outPin(n, from.pin), mouse, 0)} />
+              <path key="p" className="pending" d={pathOf([outPin(n, from.pin), mouse])} />
             ))}
         {nodes.map((n) => {
           const ff = ffTypeOf(n.type);
@@ -283,7 +289,10 @@ export function CircuitEditor({ circuit, onChange, palette, valueOf }: Props) {
                     </text>
                   </>
                 ) : (
-                  <text y={4.5}>{n.type.startsWith('CONST') ? NAMES[n.type] : n.label}</text>
+                  n.type !== 'NOT' &&
+                  n.type !== 'BUF' && (
+                    <text y={4.5}>{n.type.startsWith('CONST') ? NAMES[n.type] : n.label}</text>
+                  )
                 )}
                 {!named && !n.type.startsWith('CONST') && (
                   <text className="delay" y={h / 2 + 11}>

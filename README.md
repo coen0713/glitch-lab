@@ -35,7 +35,7 @@ Other features:
 
 ## Run it
 
-You need [Node.js](https://nodejs.org) 22.12 or newer.
+You need [Node.js](https://nodejs.org) 22.13 or newer.
 
 ```sh
 npm install

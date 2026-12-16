@@ -1,6 +1,20 @@
 import { FF_PINS, isConst, type GateType, type NetId, type Netlist } from '../netlist/types';
 
-const KEYWORDS = new Set(['input', 'output', 'wire', 'reg', 'module', 'and', 'or', 'not', 'if']);
+/** Reserved words that a student could type as a signal name. */
+const KEYWORDS = new Set(
+  (
+    'always and assign begin buf bit byte case casex casez cell class ' +
+    'config const cover cross design disable do edge else end endcase enum ' +
+    'event expect export extern final for force fork global if iff import ' +
+    'initial inout input inside int integer join large let local logic medium ' +
+    'module nand negedge new nmos nor not null or output packed pmos ' +
+    'posedge pull0 pull1 pure rand randc rcmos real ref reg repeat return ' +
+    'rnmos rpmos rtran signed small soft solve static string strong struct super ' +
+    'supply0 supply1 table tagged task this time tran tri tri0 tri1 triand ' +
+    'trior trireg type union unique until use uwire var void wait wand ' +
+    'weak weak0 weak1 while wire with within wor xnor xor'
+  ).split(' '),
+);
 
 /** Maps net names such as A'B to unique, legal Verilog identifiers. */
 export function verilogNames(nets: Iterable<NetId>): Map<NetId, string> {
@@ -53,7 +67,7 @@ export function netlistToVerilog(n: Netlist, module: string): string {
   lines.push('');
   n.gates.forEach((g, i) =>
     lines.push(
-      `  ${PRIMITIVE[g.type]} #(${g.delay}) g${i + 1} (${[g.output, ...g.inputs].map(name).join(', ')});`,
+      `  ${PRIMITIVE[g.type]} #(${g.delay}) gate_inst_${i + 1} (${[g.output, ...g.inputs].map(name).join(', ')});`,
     ),
   );
   for (const f of n.ffs) {
@@ -92,18 +106,18 @@ export function combTestbench(n: Netlist, module: string): string {
   return [
     '`timescale 1ns/1ns',
     `module ${module}_tb;`,
-    `  reg  ${ins.join(', ')};`,
+    ...(ins.length ? [`  reg  ${ins.join(', ')};`] : []),
     `  wire ${outs.join(', ')};`,
-    '  integer i;',
+    '  integer row_index;',
     '',
-    `  ${module} dut (${[...ins, ...outs].map((x) => `.${x}(${x})`).join(', ')});`,
+    `  ${module} dut_inst (${[...ins, ...outs].map((x) => `.${x}(${x})`).join(', ')});`,
     '',
     '  initial begin',
     `    $dumpfile("${module}.vcd");`,
     `    $dumpvars(0, ${module}_tb);`,
     `    $display("${[...ins, '|', ...outs].join(' ')}");`,
-    `    for (i = 0; i < ${1 << ins.length}; i = i + 1) begin`,
-    `      {${ins.join(', ')}} = i;`,
+    `    for (row_index = 0; row_index < ${1 << ins.length}; row_index = row_index + 1) begin`,
+    ...(ins.length ? [`      {${ins.join(', ')}} = row_index;`] : []),
     `      #${settleTime};`,
     `      $display("${[...ins.map(() => '%b'), '|', ...outs.map(() => '%b')].join(' ')}", ${[...ins, ...outs].join(', ')});`,
     '    end',

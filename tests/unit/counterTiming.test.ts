@@ -162,7 +162,7 @@ describe('Verilog export', () => {
     const text = netlistToVerilog(s.netlist, 'detector');
     expect(text.match(/always @\(posedge CLK\)/g)).toHaveLength(2);
     expect(netlistToVerilog(minimalCircuit("AB' + BC").net, 'f')).toContain(
-      'and #(1) g2 (AB_n, A, B_n);',
+      'and #(1) gate_inst_2 (AB_n, A, B_n);',
     );
     const beh = fsmToVerilog(m, s.encoding, 'detector');
     expect(beh).toContain("localparam S_S3 = 2'b11;");

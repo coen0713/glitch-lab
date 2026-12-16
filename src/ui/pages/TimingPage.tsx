@@ -48,7 +48,7 @@ export function TimingPage() {
   return (
     <div className="with-side">
       <aside className="side">
-        <Panel title="Parameters (ns)">
+        <Panel title="Parameters (ns)" className="keep">
           {SLIDERS.map((s) => (
             <div className="slider" key={s.key}>
               <label htmlFor={`t-${s.key}`}>

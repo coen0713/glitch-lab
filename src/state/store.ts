@@ -12,6 +12,7 @@ import type { CounterSpec } from '../engine/fsm/counter';
 import type { Encoding, EncodingKind } from '../engine/fsm/encode';
 import type { Fsm } from '../engine/fsm/model';
 import type { FFType } from '../engine/netlist/types';
+import type { ProblemKind } from '../engine/problems/problems';
 import type { TimingParams } from '../engine/timing/setupHold';
 
 export type Tab = 'logic' | 'hazards' | 'sequential' | 'practice';
@@ -85,6 +86,8 @@ export interface LabDoc {
   fsm: FsmDoc;
   timing: TimingDoc;
   analysis: { circuit: Circuit };
+  /** The seed recreates the same problem for everyone. */
+  practice: { kind: ProblemKind; seed: number };
 }
 
 const START = "AB' + BC";
@@ -151,6 +154,7 @@ export const defaultDoc = (): LabDoc => ({
     loadedFrom: null,
   },
   analysis: { circuit: { nodes: [], wires: [] } },
+  practice: { kind: 'minimize', seed: 1 },
 });
 
 type Section = Exclude<keyof LabDoc, 'tab' | 'seqTab'>;
@@ -158,6 +162,8 @@ type Section = Exclude<keyof LabDoc, 'tab' | 'seqTab'>;
 interface LabState {
   doc: LabDoc;
   projector: boolean;
+  /** Counts loads, so pages can drop what they remember about the previous document. */
+  revision: number;
   setTab(tab: Tab): void;
   setSeqTab(tab: SeqTab): void;
   update<K extends Section>(section: K, patch: Partial<LabDoc[K]>): void;
@@ -168,11 +174,12 @@ interface LabState {
 export const useLab = create<LabState>((set) => ({
   doc: defaultDoc(),
   projector: false,
+  revision: 0,
   setTab: (tab) => set((s) => ({ doc: { ...s.doc, tab } })),
   setSeqTab: (seqTab) => set((s) => ({ doc: { ...s.doc, tab: 'sequential', seqTab } })),
   update: (section, patch) =>
     set((s) => ({ doc: { ...s.doc, [section]: { ...s.doc[section], ...patch } } })),
-  load: (doc) => set({ doc }),
+  load: (doc) => set((s) => ({ doc, revision: s.revision + 1 })),
   toggleProjector: () => set((s) => ({ projector: !s.projector })),
 }));
 

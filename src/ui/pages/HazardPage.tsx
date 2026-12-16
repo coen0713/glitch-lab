@@ -447,7 +447,7 @@ export function HazardPage() {
         </div>
 
         <aside className="side">
-          <Panel title="Hazards">
+          <Panel title="Hazards" className="keep">
             {list.length ? (
               <ul className="hazards">
                 {list.map((l) => (

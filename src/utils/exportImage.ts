@@ -26,11 +26,13 @@ export function standaloneSvg(svg: SVGSVGElement): string {
     for (const a of ['tabindex', 'role', 'aria-label', 'aria-pressed', 'class'])
       to[i].removeAttribute(a);
   });
-  const { width, height } = svg.viewBox.baseVal;
+  const { x, y, width, height } = svg.viewBox.baseVal;
   copy.setAttribute('xmlns', 'http://www.w3.org/2000/svg');
   copy.setAttribute('width', String(width));
   copy.setAttribute('height', String(height));
   const bg = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
+  bg.setAttribute('x', String(x));
+  bg.setAttribute('y', String(y));
   bg.setAttribute('width', String(width));
   bg.setAttribute('height', String(height));
   bg.setAttribute('fill', '#fff');

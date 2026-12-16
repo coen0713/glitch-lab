@@ -94,7 +94,7 @@ export function Choice<T extends string>({
   return (
     <div className="choice" role="group" aria-label={label} title={title}>
       {options.map(([v, text]) => (
-        <button key={v} aria-pressed={v === value} onClick={() => onChange(v)}>
+        <button type="button" key={v} aria-pressed={v === value} onClick={() => onChange(v)}>
           {text}
         </button>
       ))}

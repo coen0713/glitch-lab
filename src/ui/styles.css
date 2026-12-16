@@ -1073,3 +1073,83 @@ figcaption {
   fill: #fff;
   fill-opacity: 0.82;
 }
+
+/* Examples and practice */
+.example-note {
+  display: flex;
+  justify-content: space-between;
+  align-items: start;
+  gap: 12px;
+  margin-bottom: 12px;
+  padding: 8px 12px;
+  background: #eaf1fc;
+  border-radius: 8px;
+}
+.example-note button {
+  border: 0;
+  background: none;
+}
+.big-formula {
+  font: 600 1.25em var(--mono);
+  overflow-wrap: anywhere;
+}
+.answer {
+  display: grid;
+  gap: 10px;
+  margin: 12px 0 8px;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+}
+.text-answer input {
+  font-family: var(--mono);
+  width: min(340px, 100%);
+  padding: 4px 8px;
+  border: 1px solid #8d99a8;
+  border-radius: 6px;
+}
+.almost {
+  color: #7a4a00;
+  font-weight: 600;
+}
+.walk {
+  margin: 0;
+  padding-left: 22px;
+  display: grid;
+  gap: 6px;
+  align-content: start;
+}
+table.plain {
+  width: auto;
+  justify-self: start;
+  margin: 8px 0;
+}
+
+/* Projector mode: readable from the back row */
+.projector {
+  --fs: 21px;
+  --wire: 2.2px;
+  --ink: #000;
+  --muted: #333d4d;
+  --paper: #fff;
+  --line: #7d8794;
+  --lo: #44505f;
+}
+.projector .side:not(:has(.keep)),
+.projector .side > :not(.keep),
+.projector .hint {
+  display: none;
+}
+.projector .with-side:not(:has(.keep)),
+.projector .logic-page {
+  grid-template-columns: minmax(0, 1fr);
+}
+.projector main {
+  max-width: none;
+}
+.projector .panel > svg,
+.projector .schematic,
+.projector .fsm,
+.projector .kmap {
+  max-width: 100% !important;
+  max-height: 74vh;
+}

@@ -6,6 +6,7 @@ import {
   type PointerEvent,
   type Ref,
 } from 'react';
+import { useLab } from '../../state/store';
 import { valueAt, type Change } from '../../engine/sim/simulate';
 
 export interface WaveRow {
@@ -48,6 +49,8 @@ const GUTTER = 92;
 export function Waveform({ rows, end, cursor, onCursor, marks = [], major, label, svgRef }: Props) {
   const box = useRef<HTMLDivElement>(null);
   const [room, setRoom] = useState(700);
+  // Text inside an SVG ignores the page's font size, so projector mode scales the whole drawing.
+  const scale = useLab((s) => s.projector) ? 1.4 : 1;
   useEffect(() => {
     const el = box.current!;
     const ro = new ResizeObserver(() => setRoom(el.clientWidth));
@@ -55,7 +58,7 @@ export function Waveform({ rows, end, cursor, onCursor, marks = [], major, label
     return () => ro.disconnect();
   }, []);
 
-  const unit = Math.max(8, Math.min(44, (room - GUTTER - 16) / end));
+  const unit = Math.max(8, Math.min(44, (room / scale - GUTTER - 16) / end));
   const x = (t: number) => GUTTER + t * unit;
   const width = x(end) + 14;
   const height = TOP + rows.length * ROW + 6;
@@ -80,7 +83,7 @@ export function Waveform({ rows, end, cursor, onCursor, marks = [], major, label
         ref={svgRef}
         className="waveform"
         viewBox={`0 0 ${width} ${height}`}
-        style={{ width, maxWidth: 'none' }}
+        style={{ width: width * scale, maxWidth: 'none' }}
         role={onCursor ? 'slider' : 'img'}
         aria-label={onCursor ? `${label}, time cursor` : label}
         aria-valuemin={onCursor && 0}
